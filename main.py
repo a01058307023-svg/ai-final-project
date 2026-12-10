@@ -90,6 +90,33 @@ def 분석하고_출력하기(남김, 설정):
         print("전체 평균: 분석할 행이 없습니다")
 
 
+def 그래프_저장하기(합계, 단위):
+    """분류별 지출 합계를 막대그래프로 저장한다."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    plt.rcParams["font.family"] = "Malgun Gothic"
+    plt.rcParams["axes.unicode_minus"] = False
+
+    분류들 = sorted(합계, key=lambda k: -합계[k])
+    금액들 = [합계[k] for k in 분류들]
+
+    fig, ax = plt.subplots(figsize=(9, 5))
+    막대 = ax.bar(분류들, 금액들, color="steelblue")
+    ax.set_title("분류별 지출 합계")
+    ax.set_xlabel("분류")
+    ax.set_ylabel("금액 (%s)" % 단위)
+    ax.bar_label(막대, labels=[format(v, ",") for v in 금액들])
+    ax.set_ylim(0, max(금액들, default=1) * 1.2 or 1)
+
+    fig.tight_layout()
+    fig.savefig("결과.png", dpi=150)
+    plt.close(fig)
+    print("그래프 저장 완료: 결과.png")
+
+
+
 def main():
     설정 = config.설정()
     print("=== %s 분석 ===" % 설정["이름"])
@@ -104,8 +131,11 @@ def main():
         " · ".join("%s %d" % (k, v) for k, v in 버림.items())))
 
     분석하고_출력하기(남김, 설정)
+    합계 = {k: v[0] for k, v in 묶기(남김).items()}
+    그래프_저장하기(합계, 설정["단위"])
 
 
 if __name__ == "__main__":
     main()
+
 
